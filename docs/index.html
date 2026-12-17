@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Geometric AI, in moving parts · PolyLabs Research</title>
-<meta name="description" content="An interactive guide to Geometric AI from PolyLabs Research. Run the reversible move, the 400-point walk and the two-read learner, then compare it with a small neural network on the same examples.">
+<meta name="description" content="An interactive guide to Geometric AI from PolyLabs Research. Trace a 400-point walk, compare four learners and see how clues change the odds for two identical drawings.">
 <style>
 :root {
   --paper: #0b1113; --panel: #111a1d; --ink: #e6edea; --muted: #93a39d; --line: #223036;
@@ -22,6 +22,7 @@
   color-scheme: light;
 }
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
 body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--text); font-size: 1.02rem; line-height: 1.6; }
 ::selection { background: var(--cell-soft); }
@@ -199,9 +200,9 @@ svg text.soft { fill: var(--muted); }
     <button class="btn" id="theme" type="button" aria-label="Switch between dark and light">◐ Light / dark</button>
   </div>
   <h1>Geometric AI, in moving parts</h1>
-  <p class="lede">Can two readings tell you whether a walk visits all 400 points? Change the geometry, hide examples and compare four learners on the same puzzle. Then pause after one reading and see how the probabilities connect to a qubit.</p>
+  <p class="lede">Can two readings tell you whether a walk visits all 400 points? Change the geometry, hide examples and compare four learners on the same puzzle. Explore the connection to a qubit, then see how two clues can help explain a drawing.</p>
   <nav class="jump" aria-label="Sections">
-    <a href="#move">1 · One move</a><a href="#walk">2 · The puzzle</a><a href="#learner">3 · The learner</a><a href="#compare">4 · Beside a network</a><a href="#differences">5 · What differs</a><a href="#quantum">6 · The quantum link</a><a href="#limits">7 · Limits</a>
+    <a href="#move">1 · One move</a><a href="#walk">2 · The puzzle</a><a href="#learner">3 · The learner</a><a href="#compare">4 · Beside a network</a><a href="#differences">5 · What differs</a><a href="#quantum">6 · The quantum link</a><a href="#stamps">7 · Visual memory</a><a href="#limits">8 · Limits</a>
   </nav>
   <noscript><p class="keyline"><b>The interactive parts of this page need JavaScript.</b></p></noscript>
   <p class="keyline"><span class="tag live">computed here</span> Your browser runs the experiment. <span class="tag note">reported result</span> The separate Quantum Geometry study supplies these values. You can use the whole guide offline.</p>
@@ -440,13 +441,46 @@ svg text.soft { fill: var(--muted); }
 </section>
 
 <!-- ================= 7 ================= -->
+<section class="fig" id="stamps" aria-labelledby="stamps-h">
+  <div class="fig-head"><h2 id="stamps-h">Which stamps made this T?</h2><span class="eyebrow">07 / Visual memory</span></div>
+  <p class="prose">Three stamps each cover five connected squares. The two sets below put exactly the same amount of ink on every square. Switch to the depth view to check. What could help you choose between them?</p>
+  <div class="split even">
+    <div class="col">
+      <div class="row">
+        <div class="seg" role="group" aria-label="Drawing view">
+          <button id="st-parts" aria-pressed="true">Stamps</button><button id="st-ink" aria-pressed="false">Ink</button><button id="st-depth" aria-pressed="false">Depth</button>
+        </div>
+      </div>
+      <div class="stage">
+        <svg id="st-board" viewBox="0 0 440 270" role="img" aria-labelledby="st-desc"></svg>
+      </div>
+      <p class="note" id="st-caption"></p>
+    </div>
+    <div class="col">
+      <h3>Two clues change the odds</h3>
+      <p>Here, matching clues favour horizontal connections within a stamp. Different clues favour vertical ones. Flip one clue, then the other.</p>
+      <div class="row"><button class="btn sw" id="st-a" aria-pressed="false">A = 0</button><button class="btn sw" id="st-b" aria-pressed="false">B = 0</button><button class="btn" id="st-reset">Reset</button></div>
+      <div class="answer" role="status">
+        <p id="st-odds" class="mono"></p>
+        <p id="st-explain"></p>
+      </div>
+      <p class="note"><span class="tag live">computed here</span> We count horizontal (H) and vertical (V) neighbour pairs within each stamp. The two sets receive weights 3<sup>H − V</sup> when the clues match, or 3<sup>V − H</sup> otherwise. We divide each weight by their sum.</p>
+    </div>
+  </div>
+  <div class="callout">
+    <p><b>What the model has to learn.</b> This illustration supplies the rule and limits the choice to two handmade sets. In the experiment, the network sees eight clues and learns from whether its own choices succeed. The simulator can assign probability to other sets, even ones missing from memory.</p>
+    <p><a href="https://github.com/PolyLabs-research/geometric-ai/blob/main/ARCHITECTURE.md">Follow the network from image to decision</a> · <a href="https://github.com/PolyLabs-research/geometric-ai/blob/main/EXPERIMENTS.md">See the experiment results</a></p>
+  </div>
+</section>
+
+<!-- ================= 8 ================= -->
 <section class="fig" id="limits" aria-labelledby="limits-h">
-  <div class="fig-head"><h2 id="limits-h">What the experiments establish</h2><span class="eyebrow">07 / Limits</span></div>
+  <div class="fig-head"><h2 id="limits-h">What the experiments establish</h2><span class="eyebrow">08 / Limits</span></div>
   <div class="gridcards">
     <div class="card"><h4>The procedure is supplied</h4><p>We chose the questions and the two-reading limit. The examples determine the saved rule.</p></div>
     <div class="card"><h4>What a reading costs</h4><p>We count the switch values needed to answer. The cost of observing them can vary, and training time is separate.</p></div>
     <div class="card"><h4>Some things cannot be read off the switches</h4><p id="lim-rev"></p></div>
-    <div class="card"><h4>The tasks are small</h4><p>Eight and twenty-four examples, three or four switches. Nothing here has been tried at the scale where networks earn their keep.</p></div>
+    <div class="card"><h4>The tasks are small</h4><p>The two walks have eight and twenty-four examples. The stamp illustration compares two sets in a five-by-five grid. Larger images can admit many more explanations.</p></div>
     <div class="card"><h4>The open question</h4><p>If a prediction is already accurate enough for a particular use, can the learner recognise that another observation would cost more than the improvement is worth?</p></div>
   </div>
 </section>
@@ -834,7 +868,32 @@ const Core = (() => {
     return null;
   }
 
-  return {reflect, SITES, rotations, loops, allRows, examples, fit, predict,
+  // A hand-drawn illustration. Squares are numbered by row, starting at zero.
+  const stamps = [
+    [[0, 1, 2, 3, 5], [4, 6, 7, 8, 9], [2, 7, 12, 17, 22]],
+    [[0, 1, 2, 5, 6], [3, 4, 7, 8, 9], [2, 7, 12, 17, 22]]
+  ];
+  function describeStamps(set) {
+    const layers = Array.from({length: 25}, () => []);
+    let h = 0, v = 0;
+    set.forEach((stamp, index) => {
+      for (const p of stamp) {
+        layers[p].push(index);
+        if (p % 5 < 4 && stamp.includes(p + 1)) h++;
+        if (stamp.includes(p + 5)) v++;
+      }
+    });
+    return {h, v, layers};
+  }
+  function stampOdds(a, b) {
+    const weights = stamps.map(set => {
+      const {h, v} = describeStamps(set);
+      return 3 ** (a === b ? h - v : v - h);
+    });
+    return weights.map(w => w / (weights[0] + weights[1]));
+  }
+
+  return {stamps, describeStamps, stampOdds, reflect, SITES, rotations, loops, allRows, examples, fit, predict,
     fixedCost, bestFixed, permutations, greedyTree, treePredict, nearest, rng, encode, makeNet, netOut, netStep,
     countWeights, EVEN, ODD, forecast, dot, hamming, sign,
     CORNERS, bit, weightedVote, voteSays, balance};
@@ -1564,6 +1623,58 @@ if (typeof module !== 'undefined') module.exports = Core;
     p.append(`In the three-branch walk, reverse three boundary points. No switch changes, yet the answer changes for ${changed} of 24 settings and the rule learned before is right on only ${ok}. ` +
       `At s x y z = 0 0 0 1 the same readings describe loops of ${EX[3][i].sizes.join(' + ')} in one walk and ${sizesText(EXREV[i].sizes)} in the other. ` +
       (refit.rule ? '' : 'Refitted on the changed walk, the learner finds no two-reading rule and declines. '), el('span', {class: 'tag live', text: 'computed here'}));
+  })();
+
+  // Compare two explanations of the same ink, even at full depth resolution.
+  (() => {
+    const views = ['parts', 'ink', 'depth'];
+    const captions = {
+      parts: 'Each colour marks one stamp. A split square belongs to two stamps. The vertical stem stays in place.',
+      ink: 'Both sets cover the same 13 squares. Ink alone leaves the choice open.',
+      depth: 'Two squares have two layers each. Even a depth sensor on every square would give identical replies.'
+    };
+    const sets = Core.stamps.map(Core.describeStamps);
+    const clues = [0, 0];
+    let view = 'parts';
+    function draw() {
+      for (const name of views) $('st-' + name).setAttribute('aria-pressed', name === view);
+      const board = clear($('st-board'));
+      $('st-caption').textContent = captions[view];
+      sv(board, 'title', {id:'st-desc'}, captions[view] + ' Set 1 has 6 horizontal and 6 vertical connections. Set 2 has 6 horizontal and 8 vertical.');
+      const hues = ['var(--cell)', 'var(--gold)', 'var(--ok)'];
+      sets.forEach(({h, v, layers}, index) => {
+        const centre = 111 + index * 218;
+        const label = (y, text, fill) => sv(board, 'text', {x:centre, y, fill, 'font-size':16, 'font-family':'var(--mono)', 'text-anchor':'middle'}, text);
+        label(21, 'Set ' + (index + 1), 'var(--ink)');
+        layers.forEach((marks, i) => {
+          const x = centre - 98 + i % 5 * 40, y = 36 + Math.floor(i / 5) * 40;
+          const fill = !marks.length ? 'var(--line)' : view === 'parts' ? hues[marks[0]] : 'var(--ink)';
+          sv(board, 'rect', {x,y,width:36,height:36,rx:4,fill});
+          if (view === 'parts' && marks.length === 2)
+            sv(board, 'path', {d:'M' + x + ' ' + (y+36) + 'l36 -36v36Z', fill:hues[marks[1]]});
+          if (view === 'depth' && marks.length)
+            sv(board, 'text', {x:x+18,y:y+25,fill:'var(--paper)','font-size':20,'font-family':'var(--mono)','text-anchor':'middle'}, marks.length);
+        });
+        label(259, h + ' H · ' + v + ' V', 'var(--muted)');
+      });
+    }
+    function update() {
+      ['a', 'b'].forEach((letter, i) => {
+        const button = $('st-' + letter);
+        button.textContent = letter.toUpperCase() + ' = ' + clues[i];
+        button.setAttribute('aria-pressed', !!clues[i]);
+      });
+      const odds = Core.stampOdds(...clues);
+      $('st-odds').textContent = odds.map((p,i) => 'Set ' + (i+1) + ' · ' + Math.round(100*p) + '%').join('   /   ');
+      $('st-explain').textContent = clues[0] === clues[1]
+        ? 'The clues match. Set 1 has as many horizontal connections as Set 2 and two fewer vertical ones, so it is nine times as likely.'
+        : 'The clues differ. The two extra vertical connections now make Set 2 nine times as likely. The image has stayed the same.';
+    }
+    for (const name of views) $('st-' + name).onclick = () => { view = name; draw(); };
+    ['a', 'b'].forEach((letter,i) => { $('st-' + letter).onclick = () => { clues[i] ^= 1; update(); }; });
+    $('st-reset').onclick = () => { clues.fill(0); view = 'parts'; draw(); update(); };
+    draw();
+    update();
   })();
 
   setFamily(2);

@@ -1,0 +1,26 @@
+{
+  "memoryRepair": {
+    "fits": 3,
+    "incompleteDrawings": 1892,
+    "completeDrawings": 2879,
+    "drawingsMissingOriginal": 1326,
+    "guidedOriginalRecoveries": 678,
+    "models": [
+      {"name": "Shared local update", "repaired": 5107, "falseAlarms": 693},
+      {"name": "Independent location specialists", "repaired": 4899, "falseAlarms": 721},
+      {"name": "Hybrid with links reassigned at random", "repaired": 4543, "falseAlarms": 903},
+      {"name": "Hybrid with geometric links", "repaired": 5142, "falseAlarms": 800},
+      {"name": "Wider hybrid", "repaired": 5151, "falseAlarms": 763},
+      {"name": "Hybrid with global guidance", "repaired": 5258, "falseAlarms": 778}
+    ]
+  },
+  "controller": {
+    "fits": 3,
+    "nonemptyDrawings": 4775,
+    "policies": [
+      {"name": "Always try", "attempts": 14325, "additions": 5394},
+      {"name": "Earlier score with a recalibrated threshold", "attempts": 9718, "additions": 5394},
+      {"name": "Controller trained on paired memories", "attempts": 8780, "additions": 5380}
+    ]
+  }
+}

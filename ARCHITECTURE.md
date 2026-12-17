@@ -1,0 +1,59 @@
+# How the visual learner chooses an explanation
+
+[Try the stamp example](https://polylabs-research.github.io/geometric-ai/#stamps) · [Read the experiments](EXPERIMENTS.md) · [Back to Geometric AI](README.md)
+
+Three overlapping stamps leave a single patch of ink. A learner can check whether a proposed set would make that patch. Working out which set **actually made it** is harder. The same patch can have several histories, even when the learner knows the ink depth everywhere.
+
+[![Two ways to make the same T. Each colour is one stamp. A split square has two layers.](figures/visual-memory.svg)](https://polylabs-research.github.io/geometric-ai/#stamps)
+
+The illustration uses two hand-drawn examples. The research model works with a bank of possible explanations and can try to construct another. The experiments change one part of that process at a time.
+
+## From the picture to a choice
+
+![Six stages from the evidence to a decision. The local and global networks exchange messages before the controller decides whether to try a new set.](figures/architecture.svg)
+
+This diagram connects the studies. Study 10 compares generators, study 11 tests when to run one, and the later experiments mainly change how the learner ranks stored sets. We froze the earlier networks for those comparisons.
+
+### 1. Keep explanations consistent with the evidence
+
+The simulator supplies 571 ways to place a stamp of five edge-connected squares on a 5 × 5 board. A candidate explanation consists of three distinct placements, in any order. A renderer checks that their union exactly covers the ink.
+
+The learner starts with up to eight candidate sets. A sensor can count layers at up to two painted squares. Each reading removes conflicting sets. The first answer can change which square the learner inspects next. A surviving set is possible, but it may have little chance of being the original.
+
+### 2. Exchange information between squares
+
+Each inked square has a 16-component local state. Its inputs include the observed depth if known, the depths predicted by memory, nearby ink and the part of the new proposal already built. Two squares have a stronger connection when more plausible individual stamps cover both. Each receiving square normalises its incoming weights.
+
+The hybrid uses one shared update rule with a learned rank-two adjustment for each board position. A global network, called the master in the experiments, reads the mean and maximum local states and six scene measurements. It maintains 12 recurrent values and sends gains and offsets back to the local networks. Two rounds of communication precede each stamp choice. The partially built set persists across choices.
+
+### 3. Decide whether to try, then verify
+
+The generator learned from complete lists of compatible solutions during practice. It can propose three placements, one at a time. A separate controller estimates whether attempting a proposal will add anything useful. It receives the generator's pooled features, global state and earlier score for starting a search.
+
+| Component | Structure | Trainable parameters |
+| --- | --- | ---: |
+| Hybrid generator with global guidance | Local updates, global state and stamp scoring | 5,403 |
+| Study 11 controller | 51 inputs → 32 → 16 → 1, with SiLU activations | 2,209 |
+| Study 14 clue network and preferences | 8 inputs → 24 → 1, plus two 14-element vectors | 269 |
+
+The controller learns from verification outcomes. The verifier itself is a supplied rule. It checks legality, exact ink, measured depths and whether the set is new. Failed proposals leave memory unchanged. The component counts refer to separate experiments and training stages.
+
+### 4. Learn which set to favour
+
+Two different groupings can predict identical depths. To preserve the distinction, each set gets 14 counts of pairs of squares **within the same stamp**, grouped by absolute row and column separation. The learner centres these counts across the available sets and caps the length of each resulting vector at three. Call the vector for one set **x**.
+
+In the two-clue experiment, eight signed inputs **z** pass through a small network to produce a single value **g**. The learner ranks candidates using two learned preference vectors **a** and **b**.
+
+```text
+q = z W + h
+g = tanh(SiLU(q) · v + c)
+score(x) = x · (a + g b)
+```
+
+The highest score wins. During practice the learner receives a hit or miss for its chosen set after each batch. With at least two candidates, it predicts success as `sigmoid(score(x) − log(number of candidates − 1))`. It updates the preferences and clue network using the last six batches of eligible choices. A singleton forces the only available choice. An empty memory scores a miss. Neither case trains the readout.
+
+## What the browser calculates
+
+The [interactive T](https://polylabs-research.github.io/geometric-ai/#stamps) illustrates the **simulator's odds**. It counts horizontal and vertical neighbours within each stamp. The first set has six of each. The second has six horizontal and eight vertical pairs. If the two clues match, the weight is 3 raised to the horizontal count minus the vertical count. The weights are 1 and 1/9. Dividing by their sum gives 90% and 10%. Flipping either clue reverses the preference.
+
+The browser restricts the illustration to two sets and supplies the clue rule. In the study, the simulator distributes probability across **all** compatible originals, including any missing from memory. The learner sees only outcomes for its own choices. [The results](EXPERIMENTS.md) show how well it learned that relationship and when it failed.

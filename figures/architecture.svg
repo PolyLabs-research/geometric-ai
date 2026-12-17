@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="566" viewBox="0 0 1080 566" role="img" aria-labelledby="title desc">
+  <title id="title">How a drawing becomes a decision</title>
+  <desc id="desc">Evidence and remembered sets feed a local network on every painted square. A global recurrent network exchanges messages with these local states. A controller decides whether to attempt a new set. Only verified additions enter memory. The reader uses context clues and feedback to rank the stored explanations.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0 0L8 4L0 8Z" fill="#9fbbcf"/>
+    </marker>
+    <style>
+      text {font-family:Arial,Helvetica,sans-serif;fill:#f4f8ff}
+      .step {font-size:19px;fill:#58e2ca;font-weight:bold;letter-spacing:1px}
+      .heading {font-size:26px;font-weight:bold}
+      .sub {font-size:21px;fill:#c8d9ea}
+      .box {fill:#142941;stroke:#325574;stroke-width:1.5}
+      .wire {stroke:#9fbbcf;stroke-width:2.6;fill:none;marker-end:url(#arrow)}
+    </style>
+  </defs>
+  <rect width="1080" height="566" rx="20" fill="#0b182b"/>
+  <g transform="translate(32,30)">
+    <rect class="box" width="294" height="190" rx="12"/>
+    <text class="step" x="21" y="38">01   EVIDENCE</text>
+    <text class="heading" x="21" y="83">Read the image</text>
+    <text class="sub" x="21" y="123">Filter up to eight sets</text>
+    <text class="sub" x="21" y="153">with up to two readings.</text>
+  </g>
+  <g transform="translate(394,30)">
+    <rect class="box" width="294" height="190" rx="12"/>
+    <text class="step" x="21" y="38">02   LOCAL NETWORKS</text>
+    <text class="heading" x="21" y="83">Connect squares</text>
+    <text class="sub" x="21" y="123">Weight each link by</text>
+    <text class="sub" x="21" y="153">shared stamp coverage.</text>
+  </g>
+  <g transform="translate(754,30)">
+    <rect class="box" width="294" height="190" rx="12"/>
+    <text class="step" x="21" y="38">03   GLOBAL NETWORK</text>
+    <text class="heading" x="21" y="83">Guide the search</text>
+    <text class="sub" x="21" y="123">Pool local states, then</text>
+    <text class="sub" x="21" y="153">send guidance back.</text>
+  </g>
+  <path class="wire" d="M332 125H385"/>
+  <path class="wire" d="M694 105H745"/>
+  <path class="wire" d="M748 145H697"/>
+  <path class="wire" d="M901 226V308"/>
+  <text x="872" y="275" text-anchor="end" style="font-size:20px;fill:#ffbd66">Two rounds per stamp choice</text>
+  <g transform="translate(754,316)">
+    <rect class="box" width="294" height="190" rx="12"/>
+    <text class="step" x="21" y="38">04   CONTROLLER</text>
+    <text class="heading" x="21" y="83">Try another set?</text>
+    <text class="sub" x="21" y="123">Estimate the chance of</text>
+    <text class="sub" x="21" y="153">a useful addition.</text>
+  </g>
+  <g transform="translate(394,316)">
+    <rect class="box" width="294" height="190" rx="12"/>
+    <text class="step" x="21" y="38">05   GENERATOR</text>
+    <text class="heading" x="21" y="83">Propose and verify</text>
+    <text class="sub" x="21" y="123">Keep a new set only if it</text>
+    <text class="sub" x="21" y="153">fits all the evidence.</text>
+  </g>
+  <g transform="translate(32,316)">
+    <rect class="box" width="294" height="190" rx="12"/>
+    <text class="step" x="21" y="38">06   SELECTION</text>
+    <text class="heading" x="21" y="83">Rank stored sets</text>
+    <text class="sub" x="21" y="123">Use the clues and learn</text>
+    <text class="sub" x="21" y="153">from hits and misses.</text>
+  </g>
+  <path class="wire" d="M748 416H697"/>
+  <text x="721" y="396" text-anchor="middle" class="sub">Yes</text>
+  <path class="wire" d="M388 416H334"/>
+  <path class="wire" d="M901 512v23H179v-21"/>
+  <rect x="394" y="510" width="294" height="52" fill="#0b182b"/>
+  <text x="541" y="542" class="sub" text-anchor="middle">No · keep current memory</text>
+</svg>

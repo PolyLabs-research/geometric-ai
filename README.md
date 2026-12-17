@@ -1,19 +1,37 @@
 # Geometric AI
 
+**How can a learner tell which stamps made a drawing when two sets leave exactly the same ink?** Our latest experiments test how a network builds alternative explanations, decides when to look for another and learns which one to favour.
+
+[**Explore visual memory**](https://polylabs-research.github.io/geometric-ai/#stamps) · [Architecture](ARCHITECTURE.md) · [Experiments](EXPERIMENTS.md) · [Download the offline guide](https://github.com/PolyLabs-research/geometric-ai/releases/latest/download/geometric-ai.html)
+
+[![Open the stamp experiment. Two sets have identical ink depths. Flipping one clue reverses their odds.](figures/visual-memory.svg)](https://polylabs-research.github.io/geometric-ai/#stamps)
+
+Select **Depth** to compare the drawings square by square. Then flip clue **A**. The preferred explanation changes even though the ink stays the same. The browser calculates the odds for two hand-drawn sets using a supplied rule.
+
+## What the network learned
+
+In the [research architecture](ARCHITECTURE.md), local networks exchange information between painted squares. A global network helps propose a missing set of stamps. A verifier checks the proposal against the evidence. A separate learner uses feedback from its choices to rank the available sets.
+
+| Question | Finding from the simulated drawings |
+| --- | --- |
+| Can the network fill a gap? | With global guidance it added a valid set in **92.64%** of incomplete cases. When the actual original was missing, it recovered that specific set **17.04%** of the time. |
+| Can it adapt when the odds change? | After an unannounced reversal, late expected accuracy reached **70.92%** with continuing feedback and **52.03%** with preferences frozen. |
+| Can it learn a relationship between clues? | On reserved drawings and unseen clue patterns, a network with eight raw inputs reached **68.29%** expected accuracy. Individual clue tests reached **61.42%** and supplying all 28 pair tests reached **71.62%**. |
+
+[Read the experimental results and limitations](EXPERIMENTS.md) for the comparisons, controls and follow-up tests. These studies use a 5 × 5 simulator with known stamp shapes and an exact verifier. The offline guide illustrates the mechanism. The trained visual models and original datasets remain private.
+
+## Earlier experiments in the interactive guide
+
 **Which switch would you read first if you could only read two?** Three switches control a walk through 400 points. Your job is to tell whether the walk visits all 400 before returning home.
 
 [![Open Geometric AI, in moving parts. A 400-point walk, a decision tree with two branches and four predictions on a cube.](figures/geometric-ai.svg)](https://polylabs-research.github.io/geometric-ai/)
-
-[**Open the interactive guide**](https://polylabs-research.github.io/geometric-ai/) · [Download the offline HTML](https://github.com/PolyLabs-research/geometric-ai/releases/download/v0.1.0/geometric-ai.html) · [PolyLabs Research](https://polylabs-research.net/)
-
-## Try the experiments
 
 1. [Trace the walk](https://polylabs-research.github.io/geometric-ai/#walk). Start with only `s` on. The points form three loops of 213, 117 and 70. Turn on `y` and trace again.
 2. [Hide one example at a time](https://polylabs-research.github.io/geometric-ai/#learner). The learner sees switch values and yes-or-no labels. Watch which proposed rules survive as you remove evidence.
 3. [Compare four learners](https://polylabs-research.github.io/geometric-ai/#compare). Pick a hidden example to compare the geometric rule, a small neural network, a greedy tree and a nearest-neighbour vote. Train the network again to see which predictions change.
 4. [Change the starting corner](https://polylabs-research.github.io/geometric-ai/#quantum). Pause after one reading and count the answers still possible. For `000` the four probabilities are ½, ⅙, ⅙ and ⅙.
 
-## What the learner finds
+### What the walk learner finds
 
 With each input equally likely, reading `s` leaves the odds at 50–50. But it tells you **where to look next**. When `s = 0`, read `x`. When `s = 1`, read `y`. A second reading of 1 means a single loop.
 
@@ -36,8 +54,10 @@ Open [`docs/index.html`](docs/index.html) in a browser with JavaScript enabled. 
 node check.cjs
 ```
 
-The checks run the guide’s own calculation code for the walks, the hidden examples, the reversed matching and the cube probabilities. No packages or build step are required.
+The checks use the guide’s own code for the stamp geometry, clue probabilities, walks, hidden examples, reversed matching and cube probabilities. They also recalculate the repair and controller tables from [aggregate counts](counts.json). No packages or build step are required.
 
 ## Related research
+
+[PolyLabs Research](https://polylabs-research.net/) · [Open the full interactive guide](https://polylabs-research.github.io/geometric-ai/)
 
 [Geometric computation](https://github.com/PolyLabs-research/geometric-computation) gives the walk construction, proofs and Python checks. [Quantum Geometry](https://github.com/PolyLabs-research/quantum-geometry) explains where the classical cube model agrees with qubit predictions and where the agreement ends.
