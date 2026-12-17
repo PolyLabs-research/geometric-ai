@@ -18,6 +18,8 @@ In the [research architecture](ARCHITECTURE.md), local networks exchange informa
 | Can it adapt when the odds change? | After an unannounced reversal, late expected accuracy reached **70.92%** with continuing feedback and **52.03%** with preferences frozen. |
 | Can it learn a relationship between clues? | On reserved drawings and unseen clue patterns, a network with eight raw inputs reached **68.29%** expected accuracy. Individual clue tests reached **61.42%** and supplying all 28 pair tests reached **71.62%**. |
 
+**Latest follow-up** · [Can a learner combine three clues?](EXPERIMENTS.md#15-can-an-intermediate-bit-solve-the-three-clue-problem) A two-stage learner and a direct table both recovered the three-clue reversal rule in 96 of 96 runs. Knowing the context still left the learner with a **70.64%** expected chance of choosing the original stamp set. A majority vote exposed a limit of the two-stage design.
+
 [Read the experimental results and limitations](EXPERIMENTS.md) for the comparisons, controls and follow-up tests. These studies use a 5 × 5 simulator with known stamp shapes and an exact verifier. The offline guide illustrates the mechanism. The trained visual models and original datasets remain private.
 
 ## Earlier experiments in the interactive guide
@@ -54,7 +56,7 @@ Open [`docs/index.html`](docs/index.html) in a browser with JavaScript enabled. 
 node check.cjs
 ```
 
-The checks use the guide’s own code for the stamp geometry, clue probabilities, walks, hidden examples, reversed matching and cube probabilities. They also recalculate the repair and controller tables from [aggregate counts](counts.json). No packages or build step are required.
+The checks use the guide’s own code for the stamp geometry, clue probabilities, walks, hidden examples, reversed matching and cube probabilities. They also check the limits of two-stage rules and recalculate the repair and controller tables from [aggregate counts](counts.json). No packages or build step are required.
 
 ## Related research
 

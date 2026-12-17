@@ -119,3 +119,27 @@ for (const policy of controller.policies) {
 assert(report.includes('skipped ' + pct(1 - paired.attempts / always.attempts)));
 assert(report.includes('missed ' + (always.additions - paired.additions) + ' obtainable additions'));
 console.log('Study 10 and 11 tables agree with the aggregate repair and controller counts.');
+
+// Study 15 capacity check. Each two-input Boolean table has four entries,
+// so the two stages admit 16 × 16 possible pairs of tables per input order.
+function bestScore(target, order) {
+  const lookup = (table, a, b) => (table >> (2 * a + b)) & 1;
+  let best = 0;
+  for (let first = 0; first < 16; first++) {
+    for (let second = 0; second < 16; second++) {
+      let correct = 0;
+      for (let pattern = 0; pattern < 8; pattern++) {
+        const [a, b, c] = order.map(i => (pattern >> i) & 1);
+        const bit = lookup(first, a, b);
+        if (lookup(second, bit, c) === target(a, b, c)) correct++;
+      }
+      best = Math.max(best, correct);
+    }
+  }
+  return best;
+}
+for (const order of [[0,1,2], [1,2,0], [2,0,1]]) {
+  assert.equal(bestScore((a,b,c) => a ^ b ^ c, order), 8);
+  assert.equal(bestScore((a,b,c) => Number(a+b+c >= 2), order), 7);
+}
+console.log('Two stages with one intermediate bit can solve parity on 8/8 settings and majority on at most 7/8.');

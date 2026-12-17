@@ -96,6 +96,29 @@ A second exploratory comparison used seven possible summaries per run. The netwo
 
 Here an exact rule separates the contexts correctly across all 256 patterns, up to the naming of the two groups. The 96 runs share 32 histories. For three clues, the correct rule never appeared among the seven options. The failure therefore began before the final choice.
 
+## 15. Can an intermediate bit solve the three-clue problem?
+
+In the reversal task, turning on any of three relevant clues flips the context. A pair of clues by itself gives no information about the answer. The useful question is whether two settings of that pair have the same effect **for each value of the remaining clue**.
+
+We supplied a two-stage structure. The learner grouped the four settings of a pair into two classes, then combined that single bit with a third clue. Feedback on its own choices helped it choose which clues and groupings to use. We compared this with learning a direct table of all eight settings of three clues.
+
+| Method on the same reversal task | Unseen contexts correct | Exact runs out of 96 | Expected retrieval of the original |
+| --- | ---: | ---: | ---: |
+| Earlier filter from study 14 | 55.99% | 0 | 61.72% |
+| Group without considering later clues | 83.59% | 44 | 67.34% |
+| Group by responses to later clues | **100%** | **96** | **70.64%** |
+| Direct three-input table | **100%** | **96** | **70.64%** |
+
+There were 32 new histories with three fits each. The training data covered half of all eight-clue patterns, including every setting of the three relevant clues. Both successful methods classified the context perfectly. Retrieving the original remained uncertain because the same evidence can fit many stamp sets and some originals are absent from memory.
+
+**A limit on what one bit can carry.** For majority voting, the first two clues can have zero, one or two switches on. The answer is then always off, equal to the last clue, or always on. Those are three distinct behaviours. A one-bit message can preserve only two. Enumerating all 256 pairs of binary tables gives a ceiling of seven correct answers out of eight. In the simulation the two-stage method reached 82.81% on unseen patterns, compared with 98.83% for a direct table.
+
+**What transferred?** In an exploratory test we replaced one relevant clue and changed the visual preference. After 512 new choices, saving multiple intermediate rules that agreed on the old task produced 253 exact rules in 288 related tests. Saving just one winner produced 88. Reconstructing alternatives from a direct table did at least as well, with 256. When all relevant clues changed, reusing the old alternatives hurt expected retrieval, scoring 61.07% against 68.48% for fresh direct learning.
+
+**Which observation is worth asking for?** We then held one clue fixed throughout practice. Two simulated worlds were identical on the entire practice history. When the fixed clue changed, reusing the earlier rules classified 99.48% of unseen patterns correctly in the world where the clue still mattered and 0.52% where it had become irrelevant.
+
+We gave the learner both hypotheses and let it request a single outcome from 128 fresh drawings. Choosing the case where the predictions differed most gave a 78.38% expected chance of distinguishing the worlds, compared with 64.26% for a random eligible check. Expected later retrieval rose from 64.91% to 67.62%. This test charged only for the single answer. The hypotheses and the candidate list were supplied.
+
 ## What readers can check
 
-Run `node check.cjs` from the repository root. It checks the [interactive examples](https://polylabs-research.github.io/geometric-ai/#stamps) and recomputes selected percentages from the [aggregate counts](counts.json). The browser illustration supplies its two sets and clue rule. The checks do not retrain the networks or regenerate the simulation histories. The reported intervals are conditional on these simulated tasks and fits.
+Run `node check.cjs` from the repository root. It checks the [interactive examples](https://polylabs-research.github.io/geometric-ai/#stamps), enumerates every pair of two-input tables for study 15 and recomputes selected percentages from the [aggregate counts](counts.json). The browser illustration supplies its two sets and clue rule. The checks do not retrain the networks or regenerate the simulation histories. The reported intervals are conditional on these simulated tasks and fits.

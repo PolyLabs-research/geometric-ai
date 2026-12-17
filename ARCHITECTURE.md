@@ -52,6 +52,14 @@ score(x) = x · (a + g b)
 
 The highest score wins. During practice the learner receives a hit or miss for its chosen set after each batch. With at least two candidates, it predicts success as `sigmoid(score(x) − log(number of candidates − 1))`. It updates the preferences and clue network using the last six batches of eligible choices. A singleton forces the only available choice. An empty memory scores a miss. Neither case trains the readout.
 
+### 5. Combine clues in two stages
+
+Study 15 keeps the visual model fixed and changes how the learner represents context. The first table maps a pair of clues to a single bit. The second takes only that bit and one more clue. Its output selects between two learned preferences for ranking stamp sets.
+
+For example, suppose every active clue reverses the preference. The first table can record whether A and B differ. The second can reverse that bit if C is on. Neither the first bit alone nor C alone predicts the answer when the inputs are balanced.
+
+The experiment supplies all 28 possible first pairs and six possible next clues per pair. The learner compares how each pair setting relates to success under different values of the other clues. It groups settings with similar effects using eight batches of experience, then selects a candidate by its predictions on four further batches. A separate comparison learns a direct three-input table. [Study 15](EXPERIMENTS.md#15-can-an-intermediate-bit-solve-the-three-clue-problem) tests which rules fit through that one-bit connection.
+
 ## What the browser calculates
 
 The [interactive T](https://polylabs-research.github.io/geometric-ai/#stamps) illustrates the **simulator's odds**. It counts horizontal and vertical neighbours within each stamp. The first set has six of each. The second has six horizontal and eight vertical pairs. If the two clues match, the weight is 3 raised to the horizontal count minus the vertical count. The weights are 1 and 1/9. Dividing by their sum gives 90% and 10%. Flipping either clue reverses the preference.
