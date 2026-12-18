@@ -1,8 +1,105 @@
-# Experiments in visual memory
+# Geometric AI experiments
 
-[Explore the example](https://polylabs-research.github.io/geometric-ai/#stamps) · [See the architecture](ARCHITECTURE.md) · [Back to Geometric AI](README.md)
+**Updated 18 December 2026** · PolyLabs Research
 
-**17 December 2026** · PolyLabs Research
+[Architecture](ARCHITECTURE.md) · [Visual scaling](#s1-one-large-network-or-four-small-ones) · [Visual memory studies 10–15](#experiments-in-visual-memory) · [Back to Geometric AI](README.md)
+
+We asked a model to do two things at once. It had to calculate a truth value and work out what the user wanted it to do with that value. On 96 longer logic problems it chose the right word every time under the usual answer convention. Reversing the meaning of Yes and No left every two-word choice unchanged. [Training a separate controller](#f3-can-the-model-reverse-its-answer) changed that result.
+
+## Reading the language experiments
+
+We froze the existing weights of Gemma 4 26B A4B and trained small components inside its decoder. The [architecture notes](ARCHITECTURE.md#how-the-language-model-uses-a-calculation) explain which features and connections we supplied.
+
+We tracked three outcomes separately. **Selection** asks which item the model used. **Binary choice** asks whether the right word scored higher out of Yes and No. **First token** asks whether that word ranked first across the entire vocabulary. A different first token might begin a correct explanation. We scored only the first token of each reply. An **offline replay** isolates part of the computation from the rest of the decoder.
+
+## F1. What counts as a neighbour?
+
+On a 5 × 5 text grid, do two copies of the requested digit share an edge? Each new board came with two questions, one about each digit. The added layer exchanged messages between edge neighbours.
+
+| Correct answers | Familiar wording | Unfamiliar wording |
+| --- | ---: | ---: |
+| Original Gemma | 125/192 | 124/192 |
+| Same computation with the update disabled | 122/192 | 123/192 |
+| Learned grid layer | **192/192** | **168/192** |
+
+On 48 boards in each set, changing the digit required the answer to change. The model answered both questions correctly on **48/48** of those boards with familiar wording and **24/48** with new wording. In an offline replay, connecting the wrong squares cut the familiar-wording score from 192 to 97.
+
+A later grid experiment retrained the layer on edge and diagonal contact. It scored 182/192 on familiar combinations of wording, relation and digit, then **105/192** on withheld combinations. Original Gemma scored 121/192 on the latter. On 96 questions where the requested digit and the one associated with the wording during practice required opposite answers, the layer followed the familiar digit 81 times.
+
+## F2. When do the connections matter?
+
+We trained a new logic layer on generated exercises. A supplied grammar connected the parts of each expression and identified who referred to whom in each story. We tested every item in two BIG-Bench Hard tasks, [Boolean Expressions](https://github.com/suzgunmirac/BIG-Bench-Hard/blob/main/bbh/boolean_expressions.json) and [Web of Lies](https://github.com/suzgunmirac/BIG-Bench-Hard/blob/main/bbh/web_of_lies.json).
+
+| Model | Boolean Expressions | Web of Lies | Binary choice | First token |
+| --- | ---: | ---: | ---: | ---: |
+| Original Gemma | 199/250 | 145/250 | 344/500 | 339/500 |
+| Logic update disabled | 198/250 | 148/250 | 346/500 | 342/500 |
+| Equally trained sequential model | 249/250 | 250/250 | 499/500 | 499/500 |
+| Logic graph at the final block | **250/250** | **250/250** | **500/500** | **500/500** |
+
+These are two tasks under our direct-answer protocol. Each input received one pass without demonstrations, generated reasoning or retries. We excluded the public items from fitting and checkpoint selection. Prior exposure during Gemma’s pretraining is unknown. The 250 stories contain 32 distinct claim patterns after removing names.
+
+We added the sequential comparison after seeing the first results. It had the same training, parameter count and symbol order. One answer separated the models on the public tasks. A separate test made the role of the connections clearer.
+
+![Grouping True OR False first gives False for the whole expression. Grouping False AND False first gives True. The graph solved all groupings for 184 sequences and the sequential model for 66.](figures/logic-grouping.svg)
+
+For each sequence of five truth values joined by four AND or OR operators, we tried all 14 ways to group them. Of 512 sequences, **184** changed answer under at least one grouping. The graph got every grouping right for **184/184** of those sequences, compared with **66/184** for the sequential model. Across all 7,168 expressions, the scores were 7,168 and 6,757. This was a replay of the learned rules with a fixed background, separate from the full language-model runs.
+
+## F3. Can the model reverse its answer?
+
+We paired 48 longer expressions and 48 longer stories with two opposite conventions. A new controller learned how to use the result while the logic weights stayed fixed.
+
+| Same 96 problems | Ordinary binary choice | Reversed binary choice | Ordinary first token | Reversed first token |
+| --- | ---: | ---: | ---: | ---: |
+| F2 logic layer | 96/96 | 0/96 | 54/96 | 0/96 |
+| F3 with controller | **96/96** | **96/96** | 54/96 | 67/96 |
+
+This is the checkpoint selected on validation data. One other training run got 144 of the 192 control decisions right. On a separate set of 32 new combinations of familiar clauses, each tested on four pairs of truth values, the selected controller got 128/128 binary choices and 100/128 first tokens right.
+
+When both items were named, the controller chose the intended one only 72/128 times. It still earned 100 correct binary answers because the two items agreed on 28 of its mistakes. To expose the shortcut, we used problems whose answers differed and swapped the order of the request and the exclusion. Selection fell from **64/64** with the request first to **4/64** with the exclusion first.
+
+## F4. Which item did the model use?
+
+A new selector compared the context around each item reference. We trained it on 256 labelled instructions. On the previous order test it scored **64/64 in each order**. It also selected the right item on **64/64** prompts with both action phrases withheld from its training and development. The pretrained model may already have encountered the phrases.
+
+Across eight new challenges the original F3 controller chose correctly on 263/512. Retraining that design on the same direct selection labels raised it to **477/512**, just two choices behind the new selector at **479/512**. The gain over the original controller therefore cannot be attributed to the new architecture alone.
+
+### What a comma changed
+
+The selector averaged the words around each item between punctuation marks. Without a separator, two references could get identical features. On those joined sentences it selected correctly just 32/64 times. We supplied a fallback that reads the features at the reference words themselves when both share a span.
+
+| Test | Correct item | Binary choice | First token |
+| --- | ---: | ---: | ---: |
+| Original selector, eight challenges | 479/512 | 478/512 | 454/512 |
+| Same challenges re-evaluated with the fallback | 511/512 | 510/512 | 484/512 |
+| Separate punctuation test with the fallback | **255/256** | **255/256** | **242/256** |
+
+The middle row reuses the 448 unchanged cases and reruns the 64 joined prompts. The separate test used 128 new pairs differing only by a comma. The fallback got both members right in 127 pairs. Reading the reference words alone, without the switch, scored 254/256.
+
+### What if the instruction comes later?
+
+When the decisive information arrived after both references, the live system selected the right item on **32/64** prompts. In a separate offline calculation we supplied the links between the later references and the items. Selection rose to 64/64. That result identifies useful information in the later words. Learning to locate and connect them remains an open problem.
+
+## S1. One large network or four small ones?
+
+The visual learner can propose an explanation missing from memory or leave the memory unchanged. The [balanced score](#10-can-a-network-fill-a-gap-in-memory) gives equal weight to repairing incomplete memories and leaving complete ones alone.
+
+We tested two distinct sets of 4,800 drawings. The main comparison used the 4,788 and 4,789 drawings with nonempty memories. Each network trained for 12 passes. A controller chose whether to submit a single proposal.
+
+| Model | Total trainable parameters | First set | Second set |
+| --- | ---: | ---: | ---: |
+| One larger network and controller | 24,876 | 93.10% | 93.36% |
+| Four small networks sharing a controller | 25,134 | **94.14%** | **94.45%** |
+
+The planned gains were 1.04 and 1.09 percentage points. Paired 95% intervals across drawings were 0.60 to 1.49 and 0.65 to 1.54 points, with trained models fixed. The team could consider four proposals. Matching parameter counts leaves that extra computation in place. Giving the single network twice as many training passes narrowed the gaps to 0.29 and 0.78 points.
+
+In an exploratory follow-up we shortened complete memories, opening 638 gaps. Twelve frozen networks proposed at least one valid repair in 636 cases. Their controller submitted only 472 successful repairs. Giving the controller practice with both long and short memories raised that to **561/638**. False alarms rose from 161 to 181 on 5,556 complete cases.
+
+We also expanded the [three-clue task](#15-can-an-intermediate-bit-solve-the-three-clue-problem) from 8 to 32 inputs. With eight practice batches the learner recovered the exact rule in 30 of 32 histories at the larger size. The supplied search grew from 168 to 14,880 candidates.
+
+## Experiments in visual memory
+
+**17 December 2026** · [Explore the stamp example](https://polylabs-research.github.io/geometric-ai/#stamps)
 
 A single drawing can have many correct reconstructions. We tested whether a learner can add a missing one, decide when another attempt is worthwhile and learn which reconstruction is most likely to be the original.
 
@@ -121,4 +218,4 @@ We gave the learner both hypotheses and let it request a single outcome from 128
 
 ## What readers can check
 
-Run `node check.cjs` from the repository root. It checks the [interactive examples](https://polylabs-research.github.io/geometric-ai/#stamps), enumerates every pair of two-input tables for study 15 and recomputes selected percentages from the [aggregate counts](counts.json). The browser illustration supplies its two sets and clue rule. The checks do not retrain the networks or regenerate the simulation histories. The reported intervals are conditional on these simulated tasks and fits.
+Run `node check.cjs` from the repository root. It checks the [interactive examples](https://polylabs-research.github.io/geometric-ai/#stamps), enumerates every pair of two-input tables for study 15 and recomputes selected percentages from the [aggregate counts](counts.json). The browser illustration supplies its two sets and clue rule. These checks cover the visual and interactive examples. The Gemma results above summarise separate runs. The trained components, inputs and individual outputs remain private. The visual studies’ intervals describe variation within these simulated tasks and fitted models.

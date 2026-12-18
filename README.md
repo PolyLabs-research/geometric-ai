@@ -1,16 +1,36 @@
 # Geometric AI
 
-**How can a learner tell which stamps made a drawing when two sets leave exactly the same ink?** Our latest experiments test how a network builds alternative explanations, decides when to look for another and learns which one to favour.
+**Can a model solve a logic problem and still give the wrong reply?** Our logic network chose the right word on 96 of 96 problems. When we swapped the meanings of Yes and No, it scored 0 of 96. We froze the network and trained a controller to read the instruction. With that change, it chose correctly on **96/96 under each convention** in the two-word test.
 
-[**Explore visual memory**](https://polylabs-research.github.io/geometric-ai/#stamps) · [Architecture](ARCHITECTURE.md) · [Experiments](EXPERIMENTS.md) · [Download the offline guide](https://github.com/PolyLabs-research/geometric-ai/releases/latest/download/geometric-ai.html)
+[Latest experiments](EXPERIMENTS.md) · [How the model works](ARCHITECTURE.md) · [Interactive guide](https://polylabs-research.github.io/geometric-ai/) · [Offline guide](https://github.com/PolyLabs-research/geometric-ai/releases/latest/download/geometric-ai.html)
+
+## Logic and instructions inside Gemma
+
+We trained small networks inside a frozen Gemma 4 26B A4B decoder. One network combines the parts of a calculation. A separate controller reads the instruction and decides which result to use and how to express it.
+
+[![Two ways of grouping the same words give opposite results. In a replay of the learned rules, the graph solved every grouping on 184 of 184 sensitive sequences and the sequential model on 66.](figures/logic-grouping.svg)](EXPERIMENTS.md#f2-when-do-the-connections-matter)
+
+| What changed? | What we found |
+| --- | --- |
+| [The brackets](EXPERIMENTS.md#f2-when-do-the-connections-matter) | The graph scored **500/500** on two BIG-Bench Hard tasks. An equally trained sequential model scored **499/500**. Moving the brackets in a separate replay exposed a larger difference, shown above. |
+| [The answer convention](EXPERIMENTS.md#f3-can-the-model-reverse-its-answer) | The controller chose the right word on **96/96** reversed prompts when comparing Yes and No. The requested word ranked first across the full vocabulary on **67/96**. |
+| [The order of the instructions](EXPERIMENTS.md#f4-which-item-did-the-model-use) | With the unwanted item named first, selection rose from **4/64** to **64/64** on matched questions. When the decisive words came after both references, the follow-up system scored **32/64**. |
+
+The experiments use controlled formats and supplied structure. We measured next-token choices. We did not generate or grade complete replies.
+
+## Visual memory
+
+**How can a learner tell which stamps made a drawing when two sets leave exactly the same ink?** Our visual experiments test how a network builds alternative explanations, decides when to look for another and learns which one to favour.
+
+[**Try the stamp example**](https://polylabs-research.github.io/geometric-ai/#stamps) · [Visual architecture](ARCHITECTURE.md#how-the-visual-learner-chooses-an-explanation) · [Scaling results](EXPERIMENTS.md#s1-one-large-network-or-four-small-ones)
 
 [![Open the stamp experiment. Two sets have identical ink depths. Flipping one clue reverses their odds.](figures/visual-memory.svg)](https://polylabs-research.github.io/geometric-ai/#stamps)
 
 Select **Depth** to compare the drawings square by square. Then flip clue **A**. The preferred explanation changes even though the ink stays the same. The browser calculates the odds for two hand-drawn sets using a supplied rule.
 
-## What the network learned
+### What the visual learner learned
 
-In the [research architecture](ARCHITECTURE.md), local networks exchange information between painted squares. A global network helps propose a missing set of stamps. A verifier checks the proposal against the evidence. A separate learner uses feedback from its choices to rank the available sets.
+In the [visual architecture](ARCHITECTURE.md#how-the-visual-learner-chooses-an-explanation), local networks exchange information between painted squares. A global network helps propose a missing set of stamps. A verifier checks the proposal against the evidence. A separate learner uses feedback from its choices to rank the available sets.
 
 | Question | Finding from the simulated drawings |
 | --- | --- |
@@ -18,9 +38,9 @@ In the [research architecture](ARCHITECTURE.md), local networks exchange informa
 | Can it adapt when the odds change? | After an unannounced reversal, late expected accuracy reached **70.92%** with continuing feedback and **52.03%** with preferences frozen. |
 | Can it learn a relationship between clues? | On reserved drawings and unseen clue patterns, a network with eight raw inputs reached **68.29%** expected accuracy. Individual clue tests reached **61.42%** and supplying all 28 pair tests reached **71.62%**. |
 
-**Latest follow-up** · [Can a learner combine three clues?](EXPERIMENTS.md#15-can-an-intermediate-bit-solve-the-three-clue-problem) A two-stage learner and a direct table both recovered the three-clue reversal rule in 96 of 96 runs. Knowing the context still left the learner with a **70.64%** expected chance of choosing the original stamp set. A majority vote exposed a limit of the two-stage design.
+[Can a learner combine three clues?](EXPERIMENTS.md#15-can-an-intermediate-bit-solve-the-three-clue-problem) A two-stage learner and a direct table both recovered the three-clue reversal rule in 96 of 96 runs. Knowing the context still left the learner with a **70.64%** expected chance of choosing the original stamp set. A majority vote exposed a limit of the two-stage design.
 
-[Read the experimental results and limitations](EXPERIMENTS.md) for the comparisons, controls and follow-up tests. These studies use a 5 × 5 simulator with known stamp shapes and an exact verifier. The offline guide illustrates the mechanism. The trained visual models and original datasets remain private.
+[Read the visual results and limitations](EXPERIMENTS.md#experiments-in-visual-memory) for the comparisons, controls and follow-up tests. These studies use a 5 × 5 simulator with known stamp shapes and an exact verifier. The offline guide illustrates the mechanism. The trained visual models and original datasets remain private.
 
 ## Earlier experiments in the interactive guide
 
@@ -56,7 +76,7 @@ Open [`docs/index.html`](docs/index.html) in a browser with JavaScript enabled. 
 node check.cjs
 ```
 
-The checks use the guide’s own code for the stamp geometry, clue probabilities, walks, hidden examples, reversed matching and cube probabilities. They also check the limits of two-stage rules and recalculate the repair and controller tables from [aggregate counts](counts.json). No packages or build step are required.
+The checks use the guide’s own code for the stamp geometry, clue probabilities, walks, hidden examples, reversed matching and cube probabilities. They also check the limits of two-stage rules and recalculate the repair and controller tables from [aggregate counts](counts.json). No packages or build step are required. The guide covers the earlier interactive examples. The Gemma findings above summarise separate evaluations.
 
 ## Related research
 

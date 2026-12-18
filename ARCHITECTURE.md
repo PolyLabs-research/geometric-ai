@@ -1,6 +1,37 @@
-# How the visual learner chooses an explanation
+# Geometric AI architecture
 
-[Try the stamp example](https://polylabs-research.github.io/geometric-ai/#stamps) · [Read the experiments](EXPERIMENTS.md) · [Back to Geometric AI](README.md)
+[Read the experiments](EXPERIMENTS.md) · [Visual memory](#how-the-visual-learner-chooses-an-explanation) · [Back to Geometric AI](README.md)
+
+## How the language model uses a calculation
+
+Consider a true statement. The result of the calculation is the same whether the user wants “Yes” or “No” to mean true. The instruction determines which word to favour. That distinction led us to separate the calculation from the choice of how to use it.
+
+We kept the weights of **Gemma 4 26B A4B** fixed. A newly trained component reads internal representations during the same forward pass and adds a vector to the hidden state at the last prompt position. Gemma’s existing output layer then ranks the vocabulary. The grid and logic components have different weights and handle different inputs.
+
+| Experiment | What we supplied | What the new component learned |
+| --- | --- | --- |
+| [F1 · Grid](EXPERIMENTS.md#f1-what-counts-as-a-neighbour) | A 5 × 5 text layout and links between edge neighbours | Use the question and local messages to detect contact between copies of a digit |
+| [F2 · Logic](EXPERIMENTS.md#f2-when-do-the-connections-matter) | A grammar, dependencies between parts of an expression and references between speakers | Combine messages into a result from examples labelled only at the final answer |
+| [F3 · Controller](EXPERIMENTS.md#f3-can-the-model-reverse-its-answer) | Instruction boundaries, possible actions and labels for when to intervene | Select a calculation and map its result to the requested answer convention |
+| [F4 · Item selection](EXPERIMENTS.md#f4-which-item-did-the-model-use) | The positions of “first” and “second”, punctuation boundaries and labelled choices | Compare the surrounding words to identify the requested item |
+
+### From neighbouring squares to linked statements
+
+The grid layer has **43,224 trainable parameters**. It combines a representation of the question with messages from adjacent cells. A recurrent network reads the whole grid and sends guidance back to each location. After two rounds it produces the update for Gemma.
+
+The logic layer has **38,844 trainable parameters**. For a Boolean expression, the supplied grammar tells each operation which two values to combine. For a story, the links connect each claim to the speaker it refers to. A shared network combines the incoming messages. A recurrent network reads the final result and prepares the update after the last transformer block.
+
+The sequential comparison receives the same symbols in the same processing order, with the same number of trainable parameters. It can use the two preceding states. The graph can use the two states that belong to the operation, even when they occurred farther apart. [The grouping test](EXPERIMENTS.md#f2-when-do-the-connections-matter) separates these two ways of passing information.
+
+### Choosing which answer to give
+
+F3 freezes the logic layer and adds an **8,719-parameter controller**. It reads the instruction to choose which of two results to use, whether to reverse the convention and whether to intervene at all. The test records which item it chose. Two items can have the same truth value, so a correct final answer can conceal a selection error.
+
+F4 freezes the logic layer and the F3 controller. It replaces the item choice when the instruction names both items. It averages contextual features around each reference and applies the same learned score to both. A later version uses a supplied fallback when the two references share a punctuation span. It then compares the features at the two reference words themselves.
+
+This fallback has a timing limit. Each word’s representation can incorporate earlier words. When the decisive information comes after both references, the two representations cannot include it. A diagnostic that supplied links to the later words tested whether the information was available elsewhere.
+
+## How the visual learner chooses an explanation
 
 Three overlapping stamps leave a single patch of ink. A learner can check whether a proposed set would make that patch. Working out which set **actually made it** is harder. The same patch can have several histories, even when the learner knows the ink depth everywhere.
 
@@ -8,7 +39,7 @@ Three overlapping stamps leave a single patch of ink. A learner can check whethe
 
 The illustration uses two hand-drawn examples. The research model works with a bank of possible explanations and can try to construct another. The experiments change one part of that process at a time.
 
-## From the picture to a choice
+### From the picture to a choice
 
 ![Six stages from the evidence to a decision. The local and global networks exchange messages before the controller decides whether to try a new set.](figures/architecture.svg)
 
@@ -60,8 +91,8 @@ For example, suppose every active clue reverses the preference. The first table 
 
 The experiment supplies all 28 possible first pairs and six possible next clues per pair. The learner compares how each pair setting relates to success under different values of the other clues. It groups settings with similar effects using eight batches of experience, then selects a candidate by its predictions on four further batches. A separate comparison learns a direct three-input table. [Study 15](EXPERIMENTS.md#15-can-an-intermediate-bit-solve-the-three-clue-problem) tests which rules fit through that one-bit connection.
 
-## What the browser calculates
+### What the browser calculates
 
 The [interactive T](https://polylabs-research.github.io/geometric-ai/#stamps) illustrates the **simulator's odds**. It counts horizontal and vertical neighbours within each stamp. The first set has six of each. The second has six horizontal and eight vertical pairs. If the two clues match, the weight is 3 raised to the horizontal count minus the vertical count. The weights are 1 and 1/9. Dividing by their sum gives 90% and 10%. Flipping either clue reverses the preference.
 
-The browser restricts the illustration to two sets and supplies the clue rule. In the study, the simulator distributes probability across **all** compatible originals, including any missing from memory. The learner sees only outcomes for its own choices. [The results](EXPERIMENTS.md) show how well it learned that relationship and when it failed.
+The browser restricts the illustration to two sets and supplies the clue rule. In the study, the simulator distributes probability across **all** compatible originals, including any missing from memory. The learner sees only outcomes for its own choices. [The results](EXPERIMENTS.md#experiments-in-visual-memory) show how well it learned that relationship and when it failed.

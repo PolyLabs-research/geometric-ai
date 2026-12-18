@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="484" viewBox="0 0 1080 484" role="img" aria-labelledby="title desc">
+  <title id="title">Same words, different answers</title>
+  <desc id="desc">Two ways to group True OR False AND False. Evaluating the OR first gives False. Evaluating the AND first gives True. On 184 sequences whose answers depended on the grouping, the graph got every grouping right for 184 sequences and the sequential model for 66.</desc>
+  <defs>
+    <style>
+      text {font-family:Arial,Helvetica,sans-serif;fill:#f4f8ff;text-anchor:middle}
+      .title {font-size:32px;font-weight:bold}
+      .phrase {font-size:26px;font-weight:bold}
+      .step {font-size:24px}
+      .detail {font-size:21px;fill:#b6cce2}
+      .link {fill:none;stroke:#86a5c2;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+      .a {fill:#ffbd66}
+      .b {fill:#58e2ca}
+    </style>
+    <g id="arrow">
+      <path class="link" d="M0 0v23m-8-8 8 8 8-8"/>
+    </g>
+  </defs>
+  <rect width="1080" height="484" rx="20" fill="#0b182b"/>
+  <text class="title" x="540" y="54">Same words, different answers</text>
+  <path d="M40 82H1040M540 105V329M40 352H1040" stroke="#334863" stroke-width="2"/>
+  <text class="phrase" x="273" y="138"><tspan class="a">(True OR False)</tspan> AND False</text>
+  <use href="#arrow" x="273" y="160"/>
+  <text class="step" x="273" y="220"><tspan class="a">True</tspan> AND False</text>
+  <use href="#arrow" x="273" y="238"/>
+  <rect x="192" y="279" width="162" height="47" rx="12" fill="#ffbd66"/>
+  <text class="phrase" x="273" y="311" style="fill:#0b182b">False</text>
+  <text class="phrase" x="807" y="138">True OR <tspan class="b">(False AND False)</tspan></text>
+  <use href="#arrow" x="807" y="160"/>
+  <text class="step" x="807" y="220">True OR <tspan class="b">False</tspan></text>
+  <use href="#arrow" x="807" y="238"/>
+  <rect x="726" y="279" width="162" height="47" rx="12" fill="#58e2ca"/>
+  <text class="phrase" x="807" y="311" style="fill:#0b182b">True</text>
+  <text class="detail" x="540" y="395">Sequences with every grouping correct in the replay</text>
+  <text class="phrase" x="273" y="445">Graph <tspan class="b">184 / 184</tspan></text>
+  <text class="phrase" x="807" y="445">Sequential <tspan class="b">66 / 184</tspan></text>
+</svg>
