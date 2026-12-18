@@ -14,6 +14,8 @@ We kept the weights of **Gemma 4 26B A4B** fixed. A newly trained component read
 | [F2 · Logic](EXPERIMENTS.md#f2-when-do-the-connections-matter) | A grammar, dependencies between parts of an expression and references between speakers | Combine messages into a result from examples labelled only at the final answer |
 | [F3 · Controller](EXPERIMENTS.md#f3-can-the-model-reverse-its-answer) | Instruction boundaries, possible actions and labels for when to intervene | Select a calculation and map its result to the requested answer convention |
 | [F4 · Item selection](EXPERIMENTS.md#f4-which-item-did-the-model-use) | The positions of “first” and “second”, punctuation boundaries and labelled choices | Compare the surrounding words to identify the requested item |
+| [F5 · Later references](EXPERIMENTS.md#f5-can-a-later-request-change-the-choice) | The order of the item names and F4’s scores for phrases | Look across the instruction for words that confirm or change a choice |
+| [F7.6–F7.8 · Logic repair](REUSE.md#what-changed-in-the-decoder) | Reference vectors and permitted input ranges | Return an intermediate result the next operation can use |
 
 ### From neighbouring squares to linked statements
 
@@ -30,6 +32,24 @@ F3 freezes the logic layer and adds an **8,719-parameter controller**. It reads 
 F4 freezes the logic layer and the F3 controller. It replaces the item choice when the instruction names both items. It averages contextual features around each reference and applies the same learned score to both. A later version uses a supplied fallback when the two references share a punctuation span. It then compares the features at the two reference words themselves.
 
 This fallback has a timing limit. Each word’s representation can incorporate earlier words. When the decisive information comes after both references, the two representations cannot include it. A diagnostic that supplied links to the later words tested whether the information was available elsewhere.
+
+### Reading later instructions
+
+F5 uses two learned attention queries with 1,540 weights between them. One query follows the item mentioned earlier in the introduction and one follows the item mentioned later. Each can look across the whole instruction. The controller combines the weights it gives each word with the earlier selector’s score for the surrounding phrase, then maps the two preferences back to the named items. We supplied the item markers and their order.
+
+Only selection changes. The logic computation and the F3 decision about what Yes and No mean stay frozen. This is why the [revision tests](EXPERIMENTS.md#f5-can-a-later-request-change-the-choice) can show a correct change of target and a wrong final word on the same example.
+
+### Separating support from contradiction
+
+F6 and F7 are separate experiments on stored representations from frozen Gemma. F6 fits two readers, one for evidence supporting the claim and one for evidence contradicting it. A supplied decision rule combines their signs into four outcomes. We trained with labels for the whole set of evidence.
+
+F7 tests when a fact contradicts a claim **under a particular rule**. One reader sees the claim and rule. Another sees the claim and observed fact. A learned interaction allows a change in the rule to reverse the effect of a fixed fact. [The comparison with a joint reader](EXPERIMENTS.md#f7-can-two-statements-both-be-true) shows when this split helps and where it fails.
+
+### Making intermediate results reusable
+
+The original logic network could put two internally different messages on the True side of its final decision and still combine them incorrectly at the next step. The revised operations learn to return each 16-coordinate message close enough to its reference point that a subsequent operation can use it.
+
+The repaired decoder uses the **one-fact** operations for literals, unary steps, binary steps and the corresponding story calculations. The parser, item selector, answer convention and final update stay in place. The [two-fact translation study](REUSE.md#predicting-a-missing-match) separately tests how to connect independently learned codes. It uses a fitted affine map and supplied matches between states.
 
 ## How the visual learner chooses an explanation
 

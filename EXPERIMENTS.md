@@ -2,15 +2,15 @@
 
 **Updated 18 December 2026** · PolyLabs Research
 
-[Architecture](ARCHITECTURE.md) · [Visual scaling](#s1-one-large-network-or-four-small-ones) · [Visual memory studies 10–15](#experiments-in-visual-memory) · [Back to Geometric AI](README.md)
+[Logic repair and translation](REUSE.md) · [Later instructions](#f5-can-a-later-request-change-the-choice) · [Evidence](#f6-what-does-the-evidence-establish) · [Architecture](ARCHITECTURE.md) · [Visual scaling](#s1-one-large-network-or-four-small-ones) · [Visual memory studies 10–15](#experiments-in-visual-memory) · [Back to Geometric AI](README.md)
 
-We asked a model to do two things at once. It had to calculate a truth value and work out what the user wanted it to do with that value. On 96 longer logic problems it chose the right word every time under the usual answer convention. Reversing the meaning of Yes and No left every two-word choice unchanged. [Training a separate controller](#f3-can-the-model-reverse-its-answer) changed that result.
+In the first studies we asked a model to do two things at once. It had to calculate a truth value and work out what the user wanted it to do with that value. On 96 longer logic problems it chose the right word every time under the usual answer convention. Reversing the meaning of Yes and No left every two-word choice unchanged. [Training a separate controller](#f3-can-the-model-reverse-its-answer) changed that result.
 
 ## Reading the language experiments
 
 We froze the existing weights of Gemma 4 26B A4B and trained small components inside its decoder. The [architecture notes](ARCHITECTURE.md#how-the-language-model-uses-a-calculation) explain which features and connections we supplied.
 
-We tracked three outcomes separately. **Selection** asks which item the model used. **Binary choice** asks whether the right word scored higher out of Yes and No. **First token** asks whether that word ranked first across the entire vocabulary. A different first token might begin a correct explanation. We scored only the first token of each reply. An **offline replay** isolates part of the computation from the rest of the decoder.
+We tracked three outcomes separately. **Selection** asks which item the model used. **Binary choice** asks whether the right word scored higher out of Yes and No. **First token** asks whether that word ranked first across the entire vocabulary. A different first token might begin a correct explanation. The Yes/No tasks scored only the first token of each reply. An **offline replay** isolates part of the computation from the rest of the decoder.
 
 ## F1. What counts as a neighbour?
 
@@ -78,7 +78,77 @@ The middle row reuses the 448 unchanged cases and reruns the 64 joined prompts. 
 
 ### What if the instruction comes later?
 
-When the decisive information arrived after both references, the live system selected the right item on **32/64** prompts. In a separate offline calculation we supplied the links between the later references and the items. Selection rose to 64/64. That result identifies useful information in the later words. Learning to locate and connect them remains an open problem.
+When the decisive information arrived after both references, the live system selected the right item on **32/64** prompts. In a separate offline calculation we supplied the links between the later references and the items. Selection rose to 64/64. That result identifies useful information in the later words. The next experiment trained a selector to look for that information across the instruction.
+
+## F5. Can a later request change the choice?
+
+F4 could miss a decisive word that appeared after both item names. F5 learned to search the whole instruction. On the same 64 late-reference cases, live selection went from **32/64 to 64/64**. We then tried seven new challenges with both introduction orders, different wording and intervening text.
+
+| Test | F4 selection | F5 selection | F5 binary choice | F5 first token |
+| --- | ---: | ---: | ---: | ---: |
+| Earlier late-reference cases | 32/64 | 64/64 | 64/64 | 64/64 |
+| New references in either order | 32/64 | 63/64 | 60/64 | 56/64 |
+| Provisional and final requests | 64/128 | 123/128 | 96/128 | 96/128 |
+| A single command changing only at the last word | 32/64 | 38/64 | 37/64 | 29/64 |
+| **All seven new challenges** | **256/512** | **475/512** | **426/512** | **403/512** |
+
+The table shows three of the seven new challenges individually. The total excludes the earlier cases. The truth values for both items were correct on all 512 new prompts. On 54 correct selections, the system then used the wrong Yes/No convention. In five cases, two mistakes cancelled each other out.
+
+For the 128 provisional requests, we checked the initial choice by replaying the instruction up to the first request and validating the replay on shortened prompts. F5 followed the initial request and then changed to the other item on **61/64 corrections**. It kept the intended item on **62/64 confirmations**. It struggled when a single command ended with the only word distinguishing the targets.
+
+## B1. Where did the attachment help?
+
+We adapted 12 pairs of public logic problems, each presented eight ways. F5 selected the intended problem on **96/96** prompts, up from 48/96 for F4. The requested word won 96/96 Yes/No comparisons and ranked first across the vocabulary on 87/96. These were 96 variations on 12 pairs.
+
+The comparison below uses the same modified decoder with its final update disabled or enabled. This isolates the effect of the update from differences between software builds.
+
+| Local evaluation | Update disabled | Update enabled | Answers changed |
+| --- | ---: | ---: | ---: |
+| Two-item logic prompts, binary choice | 53/96 | 96/96 | 43 |
+| [FOLIO](https://github.com/Yale-LILY/FOLIO) natural-language logic | 136/204 | 136/204 | 0 |
+| [HaluEval](https://github.com/RUCAIBox/HaluEval) answer evaluation | 100/128 | 100/128 | 0 |
+| [SimpleQA Verified](https://huggingface.co/datasets/google/simpleqa-verified) year questions | 6/101 | 6/101 | 0 |
+
+The specialist made no update on the last 433 prompts. Four exceeded its length limit and the remaining 429 fell outside its grammar. **These tests found no reduction in hallucinations.** The year test counted six correct years, 48 incorrect years and 47 explicit unknowns. It used a separate answer format.
+
+In a follow-up we replaced the two problem bodies with their actual truth values and disabled the update. The underlying model then got 50/96 binary choices on the paired problems and 67/128 on revisions. Supplying the calculation’s answer still left the instruction to interpret. This test also changed the wording of the inputs.
+
+## F6. What does the evidence establish?
+
+We froze the language model and trained separate readers to find support and contradiction in supplied evidence. If both were present the rule returned “Conflict”. If neither was present it returned “Insufficient”. These were classification tests on stored representations.
+
+| Local test | Direct Gemma | F6 |
+| --- | ---: | ---: |
+| Controlled support, contradiction or insufficient evidence | 157/168 | 140/168 |
+| Controlled conflict, scored separately | 23/56 | 56/56 |
+| [Stanford NLI](https://huggingface.co/datasets/stanfordnlp/snli) balanced sample | 119/180 | 148/180 |
+| [FaithEval](https://github.com/SalesforceAIResearch/FaithEval) adaptation, first three outcomes | 124/144 | 110/144 |
+
+F6 caught every controlled conflict, even though we supplied no conflict examples during fitting. A simple comparison using the highest sentence scores also caught all 56. F6 falsely called 14 of the 168 one-sided or unresolved cases conflicts. The recurring mistake was treating a second compatible fact as evidence against the first. The transfer results varied by dataset, and F6 could use several passes over the evidence.
+
+## F7. Can two statements both be true?
+
+Suppose a coach already trains one player. Does that rule out training a second? A limit of one player per coach would rule it out. A limit of one coach per player would leave it possible. The observed fact stays the same. Only the rule changes.
+
+We scored a pair as correct only when the reader handled both rules correctly for the same fact. The main test had 48 scenarios with two alternative facts apiece. A separate test allowed both restrictions or neither.
+
+| Reader | Main rule pairs | Both restrictions versus neither |
+| --- | ---: | ---: |
+| Direct Gemma | 32/96 | 23/32 |
+| Joint reader trained on fact and rule together | 62/96 | 29/32 |
+| Separate scores added together | 8/96 | 1/32 |
+| F7 with a learned interaction, primary | 38/96 | 4/32 |
+| F7 reading an earlier state, planned secondary | 81/96 | 3/32 |
+
+The primary reader improved on adding separate scores. Its six-pair lead over direct Gemma was uncertain. The planned secondary version changed both the layer and the token read, so the gain cannot be attributed to layer depth alone. The result of 3/32 on the extra test shows how strongly the result depended on having exactly one restriction.
+
+## F7.5–F7.8. Can the next calculation reuse the result?
+
+The original logic layer failed on a balanced AND tree even though a chain of the same 64 true inputs worked. Training the intermediate operations to return consistent representations corrected that error and a separate 16-leaf failure in the live decoder. It preserved every one of 724 earlier binary decisions, including 32 wrong answers.
+
+A separate experiment asked whether one network could translate another’s representation of two facts. With three matched examples and both training penalties, the translator recovered the missing fourth match within tolerance in all 24 tests from scrambled starting codes.
+
+[Read the bounds, the translation controls and the live decoder results](REUSE.md) · [See how the components fit together](ARCHITECTURE.md#how-the-language-model-uses-a-calculation)
 
 ## S1. One large network or four small ones?
 

@@ -1,12 +1,22 @@
 # Geometric AI
 
-**Can a model solve a logic problem and still give the wrong reply?** Our logic network chose the right word on 96 of 96 problems. When we swapped the meanings of Yes and No, it scored 0 of 96. We froze the network and trained a controller to read the instruction. With that change, it chose correctly on **96/96 under each convention** in the two-word test.
+**Can three examples teach a translator how two networks represent the same facts?** Two facts, each true or false, give four possible states. We matched the networks’ codes for three states and asked the translator to predict the missing match.
 
-[Latest experiments](EXPERIMENTS.md) · [How the model works](ARCHITECTURE.md) · [Interactive guide](https://polylabs-research.github.io/geometric-ai/) · [Offline guide](https://github.com/PolyLabs-research/geometric-ai/releases/latest/download/geometric-ai.html)
+[Latest results](REUSE.md) · [All experiments](EXPERIMENTS.md) · [Architecture](ARCHITECTURE.md) · [Interactive guide](https://polylabs-research.github.io/geometric-ai/) · [Offline guide](https://github.com/PolyLabs-research/geometric-ai/releases/latest/download/geometric-ai.html)
+
+[![Can three matches predict the fourth? An illustration of four states in two learned codes. Six directions of transfer and four hidden states give 24 tests.](figures/fourth-state.svg)](REUSE.md#predicting-a-missing-match)
+
+We trained each network on all four states. In an exploratory test with scrambled starting codes, the translator passed **24/24 tests** when training encouraged both a parallelogram shape and coordinates near the ends of their range. Keeping only the second condition gave **0/24**. Each condition used three networks, six directions of exchange and four choices of which match to hide.
+
+## What changed in the model?
+
+- [Reusing logic results](REUSE.md#what-changed-in-the-decoder) fixed two known failures in the live decoder. All **724 earlier Yes/No decisions** stayed the same. Of those, 692 were right and 32 still used the wrong answer convention.
+- [Following later instructions](EXPERIMENTS.md#f5-can-a-later-request-change-the-choice) improved selection from **32/64 to 64/64** on the previous late-reference test. On 512 fresh challenges the model selected the right item 475 times and gave the right binary answer 426 times.
+- [Judging evidence](EXPERIMENTS.md#f6-what-does-the-evidence-establish) exposed a trade-off. Two readers detected all 56 controlled conflicts but sometimes confused compatible facts with contradictions. [The factuality checks](EXPERIMENTS.md#b1-where-did-the-attachment-help) found no reduction in hallucinations.
 
 ## Logic and instructions inside Gemma
 
-We trained small networks inside a frozen Gemma 4 26B A4B decoder. One network combines the parts of a calculation. A separate controller reads the instruction and decides which result to use and how to express it.
+In the initial experiments, we trained small networks inside a frozen Gemma 4 26B A4B decoder. One network combines the parts of a calculation. A separate controller reads the instruction and decides which result to use and how to express it.
 
 [![Two ways of grouping the same words give opposite results. In a replay of the learned rules, the graph solved every grouping on 184 of 184 sensitive sequences and the sequential model on 66.](figures/logic-grouping.svg)](EXPERIMENTS.md#f2-when-do-the-connections-matter)
 
@@ -14,9 +24,9 @@ We trained small networks inside a frozen Gemma 4 26B A4B decoder. One network c
 | --- | --- |
 | [The brackets](EXPERIMENTS.md#f2-when-do-the-connections-matter) | The graph scored **500/500** on two BIG-Bench Hard tasks. An equally trained sequential model scored **499/500**. Moving the brackets in a separate replay exposed a larger difference, shown above. |
 | [The answer convention](EXPERIMENTS.md#f3-can-the-model-reverse-its-answer) | The controller chose the right word on **96/96** reversed prompts when comparing Yes and No. The requested word ranked first across the full vocabulary on **67/96**. |
-| [The order of the instructions](EXPERIMENTS.md#f4-which-item-did-the-model-use) | With the unwanted item named first, selection rose from **4/64** to **64/64** on matched questions. When the decisive words came after both references, the follow-up system scored **32/64**. |
+| [The order of the instructions](EXPERIMENTS.md#f4-which-item-did-the-model-use) | With the unwanted item named first, selection rose from **4/64** to **64/64** on matched questions. When the decisive words came after both references, F4 scored **32/64**. [F5 revisited those cases](EXPERIMENTS.md#f5-can-a-later-request-change-the-choice). |
 
-The experiments use controlled formats and supplied structure. We measured next-token choices. We did not generate or grade complete replies.
+F1–F5 used controlled formats and supplied structure. We scored next-token choices for the logic questions. Full explanations were outside these tests.
 
 ## Visual memory
 
